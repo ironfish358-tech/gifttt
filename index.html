@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: #1a1025;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Particles */
+  .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle { position: absolute; border-radius: 50%; animation: float-up linear infinite; opacity: 0; }
+  @keyframes float-up {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* Pages */
+  .page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  /* Page 1 - Intro */
+  #page1 { background: radial-gradient(ellipse at center, #2d1b4e 0%, #1a1025 70%); }
+  .intro-label { font-size: 13px; letter-spacing: 4px; color: #e8a0b4; text-transform: uppercase; margin-bottom: 16px; animation: fadeIn 1s ease; }
+  .intro-name {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(72px, 15vw, 110px);
+    background: linear-gradient(135deg, #f093b0, #c77dde, #f093b0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    animation: fadeInUp 1s ease 0.3s both;
+  }
+  .intro-subtitle { font-size: 22px; color: #d4b8e0; margin-top: 12px; font-weight: 300; animation: fadeInUp 1s ease 0.6s both; }
+  .intro-from { font-family: 'Dancing Script', cursive; font-size: 20px; color: #f093b0; margin-top: 8px; animation: fadeInUp 1s ease 0.8s both; }
+  .party-icons { font-size: 40px; margin: 20px 0; animation: fadeInUp 1s ease 1s both; display: flex; gap: 20px; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 14px;
+    animation: confetti-fall linear infinite;
+    opacity: 0;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Nav dots */
+  .nav-dots {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 100;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.3); cursor: pointer;
+    transition: all 0.3s; border: none;
+  }
+  .dot.active { background: #f093b0; transform: scale(1.4); }
+
+  /* Buttons */
+  .btn-primary {
+    margin-top: 36px;
+    padding: 16px 40px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(135deg, #f093b0, #d966a0);
+    color: #fff;
+    font-size: 18px;
+    font-family: 'Tajawal', sans-serif;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    animation: fadeInUp 1s ease 1.2s both;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(240,147,176,0.4); }
+  .btn-nav {
+    padding: 12px 28px; border-radius: 50px; border: 1.5px solid rgba(240,147,176,0.5);
+    background: rgba(240,147,176,0.1); color: #f093b0;
+    font-size: 16px; font-family: 'Tajawal', sans-serif;
+    cursor: pointer; transition: all 0.2s; margin-top: 24px;
+  }
+  .btn-nav:hover { background: rgba(240,147,176,0.2); }
+
+  /* Page sections */
+  .section-card {
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(240,147,176,0.2);
+    border-radius: 24px;
+    padding: 36px;
+    max-width: 680px;
+    width: 90%;
+    text-align: center;
+    animation: fadeInUp 0.8s ease both;
+  }
+  .section-icon {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: rgba(240,147,176,0.15);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 24px;
+  }
+  .section-title { font-size: 26px; font-weight: 500; margin-bottom: 12px; }
+  .section-text { font-size: 17px; color: #c4a8d4; line-height: 1.9; font-weight: 300; }
+
+  /* Photos grid */
+  .photos-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; max-width: 680px; width: 90%;
+    animation: fadeInUp 0.8s ease both;
+  }
+  .photo-slot {
+    aspect-ratio: 4/5;
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(240,147,176,0.2);
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .photo-slot:hover { border-color: rgba(240,147,176,0.5); background: rgba(240,147,176,0.08); }
+  .photo-slot .add-icon { font-size: 32px; color: rgba(240,147,176,0.4); }
+  .photo-slot p { font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 8px; }
+  .photo-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; position: absolute; }
+  .photo-heart { position: absolute; bottom: 10px; right: 10px; font-size: 18px; opacity: 0.8; }
+  .memories-header {
+    max-width: 680px; width: 90%;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .memories-title { font-size: 20px; font-weight: 500; }
+  .memories-count { font-size: 13px; background: rgba(240,147,176,0.2); color: #f093b0; padding: 4px 12px; border-radius: 20px; }
+
+  /* Gift box page */
+  #page-gift { background: radial-gradient(ellipse at center, #1e0e2e 0%, #0d0815 100%); }
+  .gift-box {
+    width: 220px; height: 220px;
+    background: linear-gradient(135deg, #2a0d1e, #1a0a15);
+    border: 2px solid rgba(240,147,176,0.3);
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s;
+    box-shadow: 0 0 60px rgba(240,147,176,0.2);
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow: 0 0 30px rgba(240,147,176,0.2); }
+    50% { box-shadow: 0 0 60px rgba(240,147,176,0.4); }
+  }
+  .gift-box:hover { transform: scale(1.05); }
+  .ribbon-h {
+    position: absolute; top: 50%; left: 0; right: 0;
+    height: 28px; background: #f093b0;
+    transform: translateY(-50%); border-radius: 4px;
+  }
+  .ribbon-v {
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 28px; background: #f093b0;
+    transform: translateX(-50%); border-radius: 4px;
+  }
+  .bow {
+    position: absolute; top: calc(50% - 30px); left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bow-left, .bow-right {
+    width: 26px; height: 20px; border-radius: 50%;
+    background: #e0608a; border: 3px solid #f093b0;
+  }
+  .bow-left { transform: rotate(-30deg) translateX(4px); }
+  .bow-right { transform: rotate(30deg) translateX(-4px); }
+  .gift-to { text-align: center; margin-top: 28px; }
+  .gift-to-label { font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+  .gift-to-name { font-family: 'Dancing Script', cursive; font-size: 36px; color: #f093b0; }
+  .gift-from-label { font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-top: 6px; }
+  .gift-from-name { font-family: 'Dancing Script', cursive; font-size: 20px; color: rgba(255,255,255,0.5); }
+
+  /* Letter page */
+  .letter-card {
+    background: rgba(255,255,255,0.04);
+    border: 0.5px solid rgba(240,147,176,0.15);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 620px;
+    width: 90%;
+    animation: fadeInUp 0.8s ease both;
+  }
+  .letter-date { font-size: 13px; color: rgba(240,147,176,0.6); letter-spacing: 2px; text-align: center; margin-bottom: 24px; }
+  .letter-body { font-size: 18px; color: #d4b8e0; line-height: 2; font-weight: 300; text-align: center; }
+  .letter-sig { font-family: 'Dancing Script', cursive; font-size: 28px; color: #f093b0; margin-top: 24px; text-align: center; }
+
+  /* Polaroid slideshow */
+  .polaroid-container { position: relative; width: 300px; height: 360px; margin: 0 auto; }
+  .polaroids-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 900px; width: 90%; margin: 0 auto; }
+  @media (max-width: 768px) { .polaroids-grid { grid-template-columns: 1fr; max-width: 320px; } }
+  .polaroid {
+    position: relative;
+    width: 100%; background: white;
+    padding: 12px 12px 40px;
+    border-radius: 4px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .polaroid:hover { transform: scale(1.03) !important; z-index: 10; }
+  .polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 4px 4px 0 0; }
+  .polaroid-caption { text-align: center; font-family: 'Dancing Script', cursive; color: #555; font-size: 16px; margin-top: 8px; outline: none; }
+
+  /* Slideshow nav */
+  .slide-nav { display: flex; gap: 8px; margin-top: 20px; justify-content: center; }
+  .slide-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(240,147,176,0.3); border: none; cursor: pointer; transition: all 0.2s; }
+  .slide-dot.active { background: #f093b0; transform: scale(1.3); }
+
+  /* Dreams */
+  .dreams-list { max-width: 620px; width: 90%; }
+  .dream-item {
+    background: rgba(255,255,255,0.04);
+    border: 0.5px solid rgba(240,147,176,0.15);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 16px;
+    animation: fadeInUp 0.6s ease both;
+  }
+  .dream-num { font-family: 'Dancing Script', cursive; font-size: 32px; color: rgba(240,147,176,0.4); min-width: 36px; }
+  .dream-text { font-size: 17px; color: #c4a8d4; font-weight: 300; line-height: 1.6; }
+
+  /* Wishes */
+  .wishes-card {
+    max-width: 620px; width: 90%;
+    text-align: center; animation: fadeInUp 0.8s ease both;
+  }
+  .wishes-big { font-family: 'Dancing Script', cursive; font-size: 52px; color: #f093b0; line-height: 1.2; }
+  .wishes-sub { font-size: 20px; color: #d4b8e0; margin: 20px 0; line-height: 1.8; font-weight: 300; }
+  .wishes-hearts { font-size: 36px; margin: 16px 0; letter-spacing: 8px; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes shake { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+
+  .page-title { font-size: 13px; letter-spacing: 4px; color: #e8a0b4; text-transform: uppercase; margin-bottom: 20px; }
+
+  input[type="text"], textarea {
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(240,147,176,0.3);
+    border-radius: 12px; color: #fff;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px; padding: 12px 16px;
+    width: 100%; outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: rgba(240,147,176,0.7); }
+  textarea { min-height: 120px; resize: none; line-height: 1.7; }
+
+  .edit-row { margin-bottom: 16px; text-align: right; }
+  .edit-label { font-size: 13px; color: rgba(240,147,176,0.7); margin-bottom: 6px; display: block; }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Nav dots -->
+<div class="nav-dots" id="navDots"></div>
+
+<!-- PAGE 1: Intro -->
+<div class="page active" id="page1">
+  <div class="party-icons">🎊 🎂 🎉</div>
+  <p class="intro-label">Happy Birthday</p>
+  <div class="intro-name" id="recipientName">Malak</div>
+  <p class="intro-subtitle">Turning 20! ✨</p>
+  <p class="intro-from">With all my love, <span id="senderNameDisplay">Ahmed</span> 💕</p>
+  <button class="btn-primary" onclick="goTo(1)">
+    🎁 افتحي هديتك
+  </button>
+</div>
+
+<!-- PAGE 2: Gift Box -->
+<div class="page" id="page-gift">
+  <p style="font-size:13px; letter-spacing:3px; color:rgba(240,147,176,0.6); text-transform:uppercase; margin-bottom:32px;">هديتك بتستناكي</p>
+  <div class="gift-box" onclick="goTo(2)" title="اضغطي لفتحي الهدية">
+    <div class="ribbon-h"></div>
+    <div class="ribbon-v"></div>
+    <div class="bow">
+      <div class="bow-left"></div>
+      <div class="bow-right"></div>
+    </div>
+  </div>
+  <div class="gift-to">
+    <div class="gift-to-label">TO</div>
+    <div class="gift-to-name" id="giftToName">Malak</div>
+    <div class="gift-from-label">FROM</div>
+    <div class="gift-from-name" id="giftFromName">Ahmed</div>
+  </div>
+  <p style="font-size:13px; color:rgba(255,255,255,0.3); margin-top:20px;">اضغطي على الهدية لفتحيها 🎁</p>
+</div>
+
+<!-- PAGE 3: Letter -->
+<div class="page" id="page2" style="background: radial-gradient(ellipse at center, #1e1235 0%, #1a1025 80%);">
+  <p class="page-title">💌 رسالة عيد ميلادك</p>
+  <div class="letter-card">
+    <p class="letter-date" id="letterDate">June 2025</p>
+    <p class="letter-body" id="letterBody">
+      يا أجمل إنسانة في حياتي...<br><br>
+      كل سنة وأنتي طيبة وحلوة وأحسن من السنة اللي فاتت 💕<br><br>
+      مش عارف أوصف قد إيه أنتي بتضيفي لحياتي، بس عارف إن كل يوم بمعاكي بيبقى أجمل يوم.<br><br>
+      ربنا يخليكي ليا ويكمل فرحتنا وياكم ❤️
+    </p>
+    <p class="letter-sig" id="letterSig">Ahmed 🌹</p>
+  </div>
+  <button class="btn-nav" onclick="goTo(3)">التالي ←</button>
+</div>
+
+<!-- PAGE 4: Moments (Polaroid Slideshow) -->
+<div class="page" id="page3" style="background: radial-gradient(ellipse at center, #1a1535 0%, #1a1025 80%);">
+  <p class="page-title">📸 لحظاتنا</p>
+  <div class="polaroids-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; max-width:900px; width:90%; margin:0 auto;">
+    <div class="polaroid" id="polaroid0" style="position:static; transform: rotate(-3deg); width:auto; margin:0;">
+      <div style="width:100%;aspect-ratio:1;background:linear-gradient(135deg,#2a1a3a,#1a0f2a);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;" onclick="document.getElementById('imgInput0').click()">
+        <div class="placeholder0" style="text-align:center;">
+          <div style="font-size:36px;color:rgba(240,147,176,0.4);">📷</div>
+          <p style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:8px;">اضغط لإضافة صورة</p>
+        </div>
+        <img id="imgPreview0" src="" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:4px 4px 0 0;">
+      </div>
+      <p class="polaroid-caption" id="caption0" contenteditable="true" style="cursor:text; outline:none;" onblur="saveCaption(0)">لحظة جميلة 💕</p>
+      <input type="file" id="imgInput0" accept="image/*" style="display:none" onchange="loadImg(0,this)">
+    </div>
+    <div class="polaroid" id="polaroid1" style="position:static; transform: rotate(2deg); width:auto; margin:0;">
+      <div style="width:100%;aspect-ratio:1;background:linear-gradient(135deg,#2a1a3a,#1a0f2a);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;" onclick="document.getElementById('imgInput1').click()">
+        <div class="placeholder1" style="text-align:center;">
+          <div style="font-size:36px;color:rgba(240,147,176,0.4);">📷</div>
+          <p style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:8px;">اضغط لإضافة صورة</p>
+        </div>
+        <img id="imgPreview1" src="" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:4px 4px 0 0;">
+      </div>
+      <p class="polaroid-caption" id="caption1" contenteditable="true" style="cursor:text; outline:none;" onblur="saveCaption(1)">أنا وأنتي 🌹</p>
+      <input type="file" id="imgInput1" accept="image/*" style="display:none" onchange="loadImg(1,this)">
+    </div>
+    <div class="polaroid" id="polaroid2" style="position:static; transform: rotate(-1deg); width:auto; margin:0;">
+      <div style="width:100%;aspect-ratio:1;background:linear-gradient(135deg,#2a1a3a,#1a0f2a);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;" onclick="document.getElementById('imgInput2').click()">
+        <div class="placeholder2" style="text-align:center;">
+          <div style="font-size:36px;color:rgba(240,147,176,0.4);">📷</div>
+          <p style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:8px;">اضغط لإضافة صورة</p>
+        </div>
+        <img id="imgPreview2" src="" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:4px 4px 0 0;">
+      </div>
+      <p class="polaroid-caption" id="caption2" contenteditable="true" style="cursor:text; outline:none;" onblur="saveCaption(2)">ذكريات 💫</p>
+      <input type="file" id="imgInput2" accept="image/*" style="display:none" onchange="loadImg(2,this)">
+    </div>
+  </div>
+  <p style="font-size:13px;color:rgba(255,255,255,0.3);margin-top:16px;">اضغط على البولارويد لإضافة صورك | اضغط على الكتابة لتعديل الوصف</p>
+  <button class="btn-nav" onclick="goTo(4)">التالي ←</button>
+</div>
+
+<!-- PAGE 5: Our Story -->
+<div class="page" id="page4" style="background: radial-gradient(ellipse at center, #1e1030 0%, #1a1025 80%);">
+  <p class="page-title">📖 قصتنا</p>
+  <div class="section-card">
+    <div class="section-icon">📖</div>
+    <h2 class="section-title">Our Story</h2>
+    <p class="section-text" id="ourStory">
+      5rogatna w el7flat w 23detna swa w 3laktna w kol 7aga fiky...<br><br>
+      دي قصتنا الحلوة اللي بنكتبها كل يوم سوا ❤️
+    </p>
+  </div>
+  <button class="btn-nav" onclick="goTo(5)">التالي ←</button>
+</div>
+
+<!-- PAGE 6: Shared Dreams -->
+<div class="page" id="page5" style="background: radial-gradient(ellipse at center, #150f28 0%, #1a1025 80%);">
+  <p class="page-title">✨ أحلامنا المشتركة</p>
+  <div class="dreams-list">
+    <div class="dream-item" style="animation-delay:0.1s">
+      <span class="dream-num">١</span>
+      <span class="dream-text" id="dream1">نكمل فرحتنا وياكم</span>
+    </div>
+    <div class="dream-item" style="animation-delay:0.2s">
+      <span class="dream-num">٢</span>
+      <span class="dream-text" id="dream2">نسافر سوا لمكان حلو</span>
+    </div>
+    <div class="dream-item" style="animation-delay:0.3s">
+      <span class="dream-num">٣</span>
+      <span class="dream-text" id="dream3">نبني بيتنا الصغير</span>
+    </div>
+    <div class="dream-item" style="animation-delay:0.4s">
+      <span class="dream-num">٤</span>
+      <span class="dream-text" id="dream4">نفضل سوا للأبد</span>
+    </div>
+  </div>
+  <button class="btn-nav" onclick="goTo(6)">التالي ←</button>
+</div>
+
+<!-- PAGE 7: What I Love About You -->
+<div class="page" id="page6" style="background: radial-gradient(ellipse at center, #1a0e20 0%, #1a1025 80%);">
+  <p class="page-title">💖 أكتر حاجة بحبها فيكي</p>
+  <div class="section-card">
+    <div class="section-icon">💖</div>
+    <h2 class="section-title">What I love most about you</h2>
+    <p class="section-text" id="loveThing">
+      بحبك لأنك بتخليني أحسن نسخة من نفسي...<br><br>
+      ابتسامتك بتنور يومي، وصوتك بيريحني في أصعب الأوقات 🌸<br><br>
+      أنتي مش بس حبيبتي، أنتي أعز صاحبة عندي ❤️
+    </p>
+  </div>
+  <button class="btn-primary" onclick="goTo(8); generateShareLink();" style="margin-top: 24px;">🎁 شارك الهدية</button>
+</div>
+
+<!-- PAGE 8: Wishes -->
+<div class="page" id="page7" style="background: radial-gradient(ellipse at center, #2a0d1e 0%, #1a1025 80%);">
+  <div class="wishes-card">
+    <div class="wishes-hearts">❤️ 🌹 💕</div>
+    <div class="wishes-big" id="wishesTitle">كل سنة وأنتي طيبة</div>
+    <div class="wishes-big" id="wishesName2" style="font-size:70px;">Malak ✨</div>
+    <p class="wishes-sub" id="wishesSub">
+      ربنا يخليكي ليا ويكمل فرحتنا<br>
+      وياكم يا أغلى حاجة في الدنيا 💕
+    </p>
+    <div class="wishes-hearts" style="font-size:28px; animation: fadeInUp 1s ease 0.5s both;">🎂 🎊 🎉 🎈 🎁</div>
+    <p style="font-family:'Dancing Script',cursive; font-size:24px; color:rgba(240,147,176,0.7); margin-top:8px;" id="finalSig">With all my love, Ahmed 🌹</p>
+  </div>
+</div>
+
+<!-- EDIT PANEL (always visible at bottom when on page 1) -->
+<div id="editPanel" style="
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(20,12,32,0.98);
+  border-top: 0.5px solid rgba(240,147,176,0.2);
+  padding: 20px 20px;
+  z-index: 200;
+  display: none;
+  max-height: 80vh;
+  overflow-y: auto;
+">
+  <div style="max-width:680px; margin:0 auto;">
+    <p style="font-size:15px; color:rgba(240,147,176,0.9); margin-bottom:16px; letter-spacing:1px; font-weight:500;">✏️ خصص هديتك بالكامل</p>
+
+    <!-- Names -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+      <div>
+        <label class="edit-label">اسم الحبيبة</label>
+        <input type="text" id="editRecipient" value="Malak" oninput="updateNames()">
+      </div>
+      <div>
+        <label class="edit-label">اسمك</label>
+        <input type="text" id="editSender" value="Ahmed" oninput="updateNames()">
+      </div>
+    </div>
+
+    <!-- Age -->
+    <div style="margin-bottom:12px;">
+      <label class="edit-label">العمر (السنة)</label>
+      <input type="text" id="editAge" value="20" oninput="updateAge()">
+    </div>
+
+    <!-- Letter -->
+    <div style="margin-bottom:12px;">
+      <label class="edit-label">💌 رسالة عيد الميلاد</label>
+      <textarea id="editLetter" oninput="updateLetter()">يا أجمل إنسانة في حياتي...
+
+كل سنة وأنتي طيبة وحلوة وأحسن من السنة اللي فاتت 💕
+
+مش عارف أوصف قد إيه أنتي بتضيفي لحياتي، بس عارف إن كل يوم بمعاكي بيبقى أجمل يوم.
+
+ربنا يخليكي ليا ويكمل فرحتنا وياكم ❤️</textarea>
+    </div>
+
+    <!-- Our Story -->
+    <div style="margin-bottom:12px;">
+      <label class="edit-label">📖 قصتنا</label>
+      <textarea id="editStory" oninput="updateStory()">5rogatna w el7flat w 23detna swa w 3laktna w kol 7aga fiky...
+
+دي قصتنا الحلوة اللي بنكتبها كل يوم سوا ❤️</textarea>
+    </div>
+
+    <!-- Dreams -->
+    <div style="margin-bottom:12px;">
+      <label class="edit-label">✨ أحلامنا المشتركة (4 أحلام)</label>
+      <input type="text" id="editDream1" value="نكمل فرحتنا وياكم" oninput="updateDreams()" style="margin-bottom:6px;">
+      <input type="text" id="editDream2" value="نسافر سوا لمكان حلو" oninput="updateDreams()" style="margin-bottom:6px;">
+      <input type="text" id="editDream3" value="نبني بيتنا الصغير" oninput="updateDreams()" style="margin-bottom:6px;">
+      <input type="text" id="editDream4" value="نفضل سوا للأبد" oninput="updateDreams()">
+    </div>
+
+    <!-- What I Love -->
+    <div style="margin-bottom:12px;">
+      <label class="edit-label">💖 أكتر حاجة بحبها فيكي</label>
+      <textarea id="editLove" oninput="updateLove()">بحبك لأنك بتخليني أحسن نسخة من نفسي...
+
+ابتسامتك بتنور يومي، وصوتك بيريحني في أصعب الأوقات 🌸
+
+أنتي مش بس حبيبتي، أنتي أعز صاحبة عندي ❤️</textarea>
+    </div>
+
+    <!-- Wishes -->
+    <div style="margin-bottom:12px;">
+      <label class="edit-label">🎂 أمنيات عيد الميلاد</label>
+      <textarea id="editWishes" oninput="updateWishes()">ربنا يخليكي ليا ويكمل فرحتنا
+وياكم يا أغلى حاجة في الدنيا 💕</textarea>
+    </div>
+
+    <div style="display:flex; gap:10px;">
+      <button onclick="toggleEdit()" style="flex:1; background:rgba(240,147,176,0.2); border:0.5px solid rgba(240,147,176,0.5); color:#f093b0; border-radius:12px; padding:12px 20px; cursor:pointer; font-family:'Tajawal',sans-serif; font-size:15px; font-weight:500;">
+        ✓ حفظ وإغلاق
+      </button>
+      <button onclick="resetAll()" style="flex:1; background:rgba(255,100,100,0.1); border:0.5px solid rgba(255,100,100,0.3); color:#ff8888; border-radius:12px; padding:12px 20px; cursor:pointer; font-family:'Tajawal',sans-serif; font-size:15px;">
+        ↺ إعادة تعيين
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit button -->
+<button id="editBtn" onclick="toggleEdit()" style="
+  position: fixed; bottom: 24px; left: 24px; z-index: 150;
+  background: rgba(240,147,176,0.15); border: 0.5px solid rgba(240,147,176,0.4);
+  color: #f093b0; border-radius: 50px; padding: 10px 20px;
+  cursor: pointer; font-family: 'Tajawal', sans-serif; font-size: 14px;
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.2s;
+  backdrop-filter: blur(4px);
+">
+  ✏️ تعديل
+</button>
+
+<script>
+const PAGES = ['page1','page-gift','page2','page3','page4','page5','page6','page7','page-share'];
+let currentPage = 0;
+
+function goTo(idx) {
+  document.getElementById(PAGES[currentPage]).classList.remove('active');
+  currentPage = idx;
+  document.getElementById(PAGES[currentPage]).classList.add('active');
+  updateDots();
+  window.scrollTo(0,0);
+  if(idx === 7) launchConfetti();
+  if(idx === 8) generateShareLink();
+}
+
+// Nav dots
+function buildDots() {
+  const nav = document.getElementById('navDots');
+  PAGES.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = () => goTo(i);
+    nav.appendChild(d);
+  });
+}
+function updateDots() {
+  document.querySelectorAll('.dot').forEach((d,i) => {
+    d.className = 'dot' + (i===currentPage?' active':'');
+  });
+}
+buildDots();
+
+// Particles
+function makeParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['#f093b0','#c77dde','#ff9de2','#b8a0d4','#ffc3e0'];
+  for(let i=0; i<25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random()*6+3;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*8+6}s;
+      animation-delay:${Math.random()*8}s;
+    `;
+    container.appendChild(p);
+  }
+}
+makeParticles();
+
+// Confetti
+function launchConfetti() {
+  const colors = ['#f093b0','#ffd700','#c77dde','#ff6b9d','#fff'];
+  for(let i=0; i<40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${Math.random()*10+6}px;
+      height:${Math.random()*12+8}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-duration:${Math.random()*2+2}s;
+      animation-delay:${Math.random()*1}s;
+    `;
+    document.querySelector('.particles').appendChild(c);
+    setTimeout(()=>c.remove(), 4000);
+  }
+}
+
+// Update names across all pages
+function updateNames() {
+  const r = document.getElementById('editRecipient').value || 'Malak';
+  const s = document.getElementById('editSender').value || 'Ahmed';
+  document.getElementById('recipientName').textContent = r;
+  document.getElementById('senderNameDisplay').textContent = s;
+  document.getElementById('giftToName').textContent = r;
+  document.getElementById('giftFromName').textContent = s;
+  document.getElementById('letterSig').textContent = s + ' 🌹';
+  document.getElementById('wishesName2').textContent = r + ' ✨';
+  document.getElementById('finalSig').textContent = 'With all my love, ' + s + ' 🌹';
+}
+
+function updateAge() {
+  const age = document.getElementById('editAge').value || '20';
+  document.querySelector('.intro-subtitle').textContent = 'Turning ' + age + '! ✨';
+}
+
+function updateLetter() {
+  const txt = document.getElementById('editLetter').value;
+  document.getElementById('letterBody').innerHTML = txt.replace(/\n/g, '<br>');
+}
+
+function updateStory() {
+  const txt = document.getElementById('editStory').value;
+  document.getElementById('ourStory').innerHTML = txt.replace(/\n/g, '<br>');
+}
+
+function updateDreams() {
+  const d1 = document.getElementById('editDream1').value || 'نكمل فرحتنا وياكم';
+  const d2 = document.getElementById('editDream2').value || 'نسافر سوا لمكان حلو';
+  const d3 = document.getElementById('editDream3').value || 'نبني بيتنا الصغير';
+  const d4 = document.getElementById('editDream4').value || 'نفضل سوا للأبد';
+  document.getElementById('dream1').textContent = d1;
+  document.getElementById('dream2').textContent = d2;
+  document.getElementById('dream3').textContent = d3;
+  document.getElementById('dream4').textContent = d4;
+}
+
+function updateLove() {
+  const txt = document.getElementById('editLove').value;
+  document.getElementById('loveThing').innerHTML = txt.replace(/\n/g, '<br>');
+}
+
+function updateWishes() {
+  const txt = document.getElementById('editWishes').value;
+  document.getElementById('wishesSub').innerHTML = txt.replace(/\n/g, '<br>');
+}
+
+function saveCaption(idx) {
+  // Captions are saved automatically via contenteditable
+}
+
+function toggleEdit() {
+  const panel = document.getElementById('editPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  if (panel.style.display === 'none') {
+    document.getElementById('editBtn').style.display = 'flex';
+  } else {
+    document.getElementById('editBtn').style.display = 'none';
+  }
+}
+
+// Image upload for polaroids
+function loadImg(idx, input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('imgPreview'+idx);
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    const placeholder = document.querySelector('.placeholder'+idx);
+    if(placeholder) placeholder.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// Set current date
+const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const now = new Date();
+document.getElementById('letterDate').textContent = months[now.getMonth()] + ' ' + now.getFullYear();
+
+// Reset all to defaults
+function resetAll() {
+  if(!confirm('هل أنت متأكد من إعادة تعيين كل شيء للقيم الافتراضية؟')) return;
+  document.getElementById('editRecipient').value = 'Malak';
+  document.getElementById('editSender').value = 'Ahmed';
+  document.getElementById('editAge').value = '20';
+  document.getElementById('editLetter').value = 'يا أجمل إنسانة في حياتي...\n\nكل سنة وأنتي طيبة وحلوة وأحسن من السنة اللي فاتت 💕\n\nمش عارف أوصف قد إيه أنتي بتضيفي لحياتي، بس عارف إن كل يوم بمعاكي بيبقى أجمل يوم.\n\nربنا يخليكي ليا ويكمل فرحتنا وياكم ❤️';
+  document.getElementById('editStory').value = '5rogatna w el7flat w 23detna swa w 3laktna w kol 7aga fiky...\n\nدي قصتنا الحلوة اللي بنكتبها كل يوم سوا ❤️';
+  document.getElementById('editDream1').value = 'نكمل فرحتنا وياكم';
+  document.getElementById('editDream2').value = 'نسافر سوا لمكان حلو';
+  document.getElementById('editDream3').value = 'نبني بيتنا الصغير';
+  document.getElementById('editDream4').value = 'نفضل سوا للأبد';
+  document.getElementById('editLove').value = 'بحبك لأنك بتخليني أحسن نسخة من نفسي...\n\nابتسامتك بتنور يومي، وصوتك بيريحني في أصعب الأوقات 🌸\n\nأنتي مش بس حبيبتي، أنتي أعز صاحبة عندي ❤️';
+  document.getElementById('editWishes').value = 'ربنا يخليكي ليا ويكمل فرحتنا\nوياكم يا أغلى حاجة في الدنيا 💕';
+
+  updateNames();
+  updateAge();
+  updateLetter();
+  updateStory();
+  updateDreams();
+  updateLove();
+  updateWishes();
+}
+
+// Generate shareable link - creates a self-contained HTML file as data URI
+function generateShareLink() {
+  // Collect all current data
+  const data = {
+    r: document.getElementById('editRecipient').value || 'Malak',
+    s: document.getElementById('editSender').value || 'Ahmed',
+    a: document.getElementById('editAge').value || '20',
+    l: document.getElementById('editLetter').value,
+    st: document.getElementById('editStory').value,
+    d1: document.getElementById('editDream1').value,
+    d2: document.getElementById('editDream2').value,
+    d3: document.getElementById('editDream3').value,
+    d4: document.getElementById('editDream4').value,
+    lv: document.getElementById('editLove').value,
+    w: document.getElementById('editWishes').value,
+    c0: document.getElementById('caption0').textContent,
+    c1: document.getElementById('caption1').textContent,
+    c2: document.getElementById('caption2').textContent,
+    i0: document.getElementById('imgPreview0').src || '',
+    i1: document.getElementById('imgPreview1').src || '',
+    i2: document.getElementById('imgPreview2').src || ''
+  };
+
+  // Get the current HTML source
+  let htmlSource = document.documentElement.outerHTML;
+
+  // Inject the data as a script tag at the end of body (before </body>)
+  const dataScript = '<script>window.__SHARED_DATA__ = ' + JSON.stringify(data) + ';<' + '/script>';
+  htmlSource = htmlSource.replace('</body>', dataScript + '</body>');
+
+  // Hide edit elements in shared version by adding a style tag
+  const hideStyle = '<style>#editPanel, #editBtn { display: none !important; }</style>';
+  htmlSource = htmlSource.replace('</head>', hideStyle + '</head>');
+
+  // Remove the share page from the shared version (she doesn't need to see it)
+  const shareStart = htmlSource.indexOf('<!-- PAGE 9: Share -->');
+  if (shareStart > -1) {
+    htmlSource = htmlSource.substring(0, shareStart) + '</body>';
+  }
+
+  // Create a blob URL
+  const blob = new Blob([htmlSource], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+
+  document.getElementById('shareLink').value = url;
+
+  // Generate QR code using a simple API
+  const qrContainer = document.getElementById('qrcode');
+  if (qrContainer) {
+    qrContainer.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(url) + '" style="border-radius:8px;" alt="QR Code">';
+  }
+}
+
+function copyLink() {
+  const input = document.getElementById('shareLink');
+  input.select();
+  input.setSelectionRange(0, 99999);
+  navigator.clipboard.writeText(input.value).then(() => {
+    const msg = document.getElementById('copyMsg');
+    msg.style.opacity = '1';
+    setTimeout(() => msg.style.opacity = '0', 3000);
+  });
+}
+
+// Load data from embedded script on page load
+function loadFromEmbeddedData() {
+  if (window.__SHARED_DATA__) {
+    const data = window.__SHARED_DATA__;
+
+    if (data.r) document.getElementById('editRecipient').value = data.r;
+    if (data.s) document.getElementById('editSender').value = data.s;
+    if (data.a) document.getElementById('editAge').value = data.a;
+    if (data.l) document.getElementById('editLetter').value = data.l;
+    if (data.st) document.getElementById('editStory').value = data.st;
+    if (data.d1) document.getElementById('editDream1').value = data.d1;
+    if (data.d2) document.getElementById('editDream2').value = data.d2;
+    if (data.d3) document.getElementById('editDream3').value = data.d3;
+    if (data.d4) document.getElementById('editDream4').value = data.d4;
+    if (data.lv) document.getElementById('editLove').value = data.lv;
+    if (data.w) document.getElementById('editWishes').value = data.w;
+    if (data.c0) document.getElementById('caption0').textContent = data.c0;
+    if (data.c1) document.getElementById('caption1').textContent = data.c1;
+    if (data.c2) document.getElementById('caption2').textContent = data.c2;
+
+    // Load images
+    if (data.i0 && data.i0.startsWith('data:')) {
+      document.getElementById('imgPreview0').src = data.i0;
+      document.getElementById('imgPreview0').style.display = 'block';
+      const ph0 = document.querySelector('.placeholder0');
+      if(ph0) ph0.style.display = 'none';
+    }
+    if (data.i1 && data.i1.startsWith('data:')) {
+      document.getElementById('imgPreview1').src = data.i1;
+      document.getElementById('imgPreview1').style.display = 'block';
+      const ph1 = document.querySelector('.placeholder1');
+      if(ph1) ph1.style.display = 'none';
+    }
+    if (data.i2 && data.i2.startsWith('data:')) {
+      document.getElementById('imgPreview2').src = data.i2;
+      document.getElementById('imgPreview2').style.display = 'block';
+      const ph2 = document.querySelector('.placeholder2');
+      if(ph2) ph2.style.display = 'none';
+    }
+
+    // Apply all updates
+    updateNames();
+    updateAge();
+    updateLetter();
+    updateStory();
+    updateDreams();
+    updateLove();
+    updateWishes();
+
+    // Hide edit button when viewing shared version
+    const editBtn = document.getElementById('editBtn');
+    if(editBtn) editBtn.style.display = 'none';
+    const editPanel = document.getElementById('editPanel');
+    if(editPanel) editPanel.style.display = 'none';
+  }
+}
+
+// Load shared data on startup
+loadFromEmbeddedData();
+</script>
+<!-- PAGE 9: Share -->
+<div class="page" id="page-share" style="background: radial-gradient(ellipse at center, #1a0e2e 0%, #1a1025 80%);">
+  <div class="wishes-card" style="max-width: 500px;">
+    <div style="font-size: 60px; margin-bottom: 20px;">🔗</div>
+    <div class="wishes-big" style="font-size: 36px;">جهزت هديتك!</div>
+    <p class="wishes-sub" style="font-size: 18px; margin: 20px 0;">
+      دلوقتي تقدر تشاركها مع حبيبتك<br>
+      انسخ اللينك وابعتهولها 💕
+    </p>
+
+    <div style="background: rgba(255,255,255,0.05); border: 0.5px solid rgba(240,147,176,0.3); border-radius: 16px; padding: 16px; margin: 20px 0; text-align: left; direction: ltr; word-break: break-all;">
+      <input type="text" id="shareLink" readonly style="background: transparent; border: none; color: #f093b0; font-size: 11px; width: 100%; font-family: monospace; outline: none;" value="">
+    </div>
+
+    <button class="btn-primary" onclick="copyLink()" id="copyBtn" style="margin-top: 10px;">
+      📋 نسخ اللينك
+    </button>
+
+    <p id="copyMsg" style="font-size: 14px; color: #7de87d; margin-top: 12px; opacity: 0; transition: opacity 0.3s;">
+      ✅ تم النسخ! ابعتها دلوقتي
+    </p>
+
+    <div style="margin-top: 20px; padding: 16px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 0.5px solid rgba(240,147,176,0.15);">
+      <p style="font-size: 13px; color: rgba(240,147,176,0.6); margin-bottom: 8px;">📱 طريقة تانية: ابعتها كـ QR Code</p>
+      <div id="qrcode" style="display: flex; justify-content: center; margin: 12px 0;"></div>
+    </div>
+
+    <button class="btn-nav" onclick="goTo(0)" style="margin-top: 20px;">
+      🔄 رجوع للبداية
+    </button>
+  </div>
+</div>
+
+</body>
+</html>
